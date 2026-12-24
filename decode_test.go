@@ -308,6 +308,20 @@ func TestExtInfParser(t *testing.T) {
 	assert.Equal(t, " no desc", p.CurrentSegment.Title)
 }
 
+func TestExtInfParserKeepsWholeTitle(t *testing.T) {
+	playlist := "#EXTM3U\n#EXTINF:4.8,Artist: Song, Part 2 (12:30)\n1.ts\n"
+	p, err := setupPlaylist(playlist)
+	validatePlaylist(t, p, err)
+
+	segments := p.Segments()
+	assert.Len(t, segments, 1)
+	assert.Equal(t, "Artist: Song, Part 2 (12:30)", segments[0].HLSElement.Attrs["Title"])
+
+	encoded, err := m3u8.EncodePlaylist(p)
+	assert.NoError(t, err)
+	assert.Equal(t, playlist, encoded)
+}
+
 func TestStreamInfParser(t *testing.T) {
 	playlist := "#EXT-X-STREAM-INF:BANDWIDTH=300000,CODECS=\"avc1.42c00a\",RESOLUTION=1280x720"
 	p, err := setupPlaylist(playlist)
